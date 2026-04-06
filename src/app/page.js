@@ -1,7 +1,8 @@
 ﻿"use client";
 
 import { useMemo, useState } from "react";
-import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useDispatch, useSelector } from "react-redux";
+import { addNote, deleteNote, updateNote } from "../store/notesSlice";
 
 const emptyNote = {
   title: "",
@@ -9,14 +10,9 @@ const emptyNote = {
 };
 
 export default function HomePage() {
-  const [notes, setNotes] = useLocalStorage("demo-notes", [
-    {
-      id: 1,
-      title: "Start the demo app",
-      details:
-        "Add, edit, and remove notes with a simple CRUD workflow built in Next.js.",
-    },
-  ]);
+  const notes = useSelector((state) => state.notes.notes);
+  const dispatch = useDispatch();
+
   const [noteForm, setNoteForm] = useState(emptyNote);
   const [editingId, setEditingId] = useState(null);
 
@@ -45,23 +41,22 @@ export default function HomePage() {
     }
 
     if (editingId) {
-      setNotes((current) =>
-        current.map((note) =>
-          note.id === editingId ? { ...note, ...noteForm } : note
-        )
+      dispatch(
+        updateNote({
+          id: editingId,
+          title: noteForm.title.trim(),
+          details: noteForm.details.trim(),
+        })
       );
     } else {
-      const nextId = notes.length
-        ? Math.max(...notes.map((item) => item.id)) + 1
-        : 1;
-      setNotes((current) => [
-        {
+      const nextId = notes.length ? Math.max(...notes.map((item) => item.id)) + 1 : 1;
+      dispatch(
+        addNote({
           id: nextId,
           title: noteForm.title.trim(),
           details: noteForm.details.trim(),
-        },
-        ...current,
-      ]);
+        })
+      );
     }
 
     resetForm();
@@ -73,7 +68,7 @@ export default function HomePage() {
   }
 
   function handleDelete(id) {
-    setNotes((current) => current.filter((note) => note.id !== id));
+    dispatch(deleteNote(id));
     if (editingId === id) {
       resetForm();
     }

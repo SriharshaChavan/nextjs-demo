@@ -1,4 +1,5 @@
 import "./globals.css";
+import ReduxProvider from "../providers/ReduxProvider";
 
 export const metadata = {
   title: "Project Demo",
@@ -9,7 +10,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className="bg-gray-50 text-gray-900 antialiased">
-        {children}
+        <ReduxProvider>{children}</ReduxProvider>
       </body>
     </html>
   );
